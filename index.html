@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sun Galaxy Technical Services | Dubai 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gold: #C9A84C;
+  --gold-light: #E8C97A;
+  --gold-dark: #8B6914;
+  --navy: #080D1A;
+  --navy-2: #0E1525;
+  --navy-3: #151F35;
+  --blue: #1E3A8A;
+  --white: #F8F6F0;
+  --muted: rgba(248,246,240,0.55);
+  --edit-blue: #3B82F6;
+  --edit-red: #EF4444;
+  --edit-green: #22C55E;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--navy);
+  color: var(--white);
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+/* ═══════════════════════════════════
+   ANIMATED BACKGROUND
+═══════════════════════════════════ */
+#bg-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.bg-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 80% 60% at 20% 10%, rgba(201,168,76,0.07) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 80% 80%, rgba(30,58,138,0.12) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 40% at 50% 50%, rgba(201,168,76,0.04) 0%, transparent 70%);
+}
+
+/* Geometric grid */
+.bg-grid {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(201,168,76,0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(201,168,76,0.035) 1px, transparent 1px);
+  background-size: 70px 70px;
+  mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%);
+}
+
+/* Floating particles */
+.particle {
+  position: fixed;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  animation: drift linear infinite;
+  opacity: 0;
+}
+@keyframes drift {
+  0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 0.6; }
+  100% { transform: translateY(-10vh) rotate(720deg); opacity: 0; }
+}
+
+/* ═══════════════════════════════════
+   EDIT MODE TOOLBAR
+═══════════════════════════════════ */
+#edit-toolbar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 9999;
+  background: rgba(8,13,26,0.97);
+  border-bottom: 2px solid var(--gold);
+  padding: 0.55rem 2rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  backdrop-filter: blur(12px);
+  transform: translateY(-100%);
+  transition: transform 0.4s ease;
+}
+#edit-toolbar.visible { transform: translateY(0); }
+
+.toolbar-label {
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-weight: 600;
+  margin-right: 0.5rem;
+}
+
+.tb-btn {
+  padding: 0.35rem 0.9rem;
+  border-radius: 4px;
+  border: none;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 0.05em;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.tb-btn:hover { opacity: 0.85; transform: translateY(-1px); }
+
+.tb-blue { background: var(--edit-blue); color: white; }
+.tb-red { background: var(--edit-red); color: white; }
+.tb-green { background: var(--edit-green); color: white; }
+.tb-gold { background: var(--gold); color: var(--navy); }
+.tb-gray { background: rgba(255,255,255,0.12); color: var(--white); }
+
+.toolbar-sep { width: 1px; height: 24px; background: rgba(255,255,255,0.1); }
+
+/* ═══════════════════════════════════
+   NAV
+═══════════════════════════════════ */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 500;
+  padding: 1.2rem 5%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: all 0.4s;
+}
+nav.scrolled {
+  background: rgba(8,13,26,0.96);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(201,168,76,0.15);
+  padding: 0.75rem 5%;
+}
+.nav-logo { display: flex; align-items: center; gap: 0.8rem; text-decoration: none; }
+.nav-logo img { height: 46px; filter: drop-shadow(0 0 10px rgba(201,168,76,0.35)); }
+.nav-logo-text span { display: block; line-height: 1.15; }
+.nav-logo-text .t1 { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--gold-light); }
+.nav-logo-text .t2 { font-size: 0.57rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+
+.nav-links { display: flex; gap: 2rem; list-style: none; align-items: center; }
+.nav-links a { text-decoration: none; color: var(--muted); font-size: 0.75rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; transition: color 0.3s; }
+.nav-links a:hover { color: var(--gold-light); }
+.nav-cta-link { background: linear-gradient(135deg, var(--gold-dark), var(--gold)) !important; color: var(--navy) !important; padding: 0.5rem 1.2rem; border-radius: 2px; font-weight: 700 !important; }
+
+.hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; }
+.hamburger span { display: block; width: 22px; height: 2px; background: var(--gold); transition: all 0.3s; }
+.hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.hamburger.open span:nth-child(2) { opacity: 0; }
+.hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+.mob-menu { display: none; position: fixed; inset: 0; background: rgba(8,13,26,0.98); z-index: 490; flex-direction: column; align-items: center; justify-content: center; gap: 2rem; }
+.mob-menu.open { display: flex; }
+.mob-menu a { text-decoration: none; font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--white); transition: color 0.3s; }
+.mob-menu a:hover { color: var(--gold-light); }
+
+/* ═══════════════════════════════════
+   MAIN LAYOUT
+═══════════════════════════════════ */
+.page { position: relative; z-index: 1; }
+section { padding: 5.5rem 5%; position: relative; }
+.inner { max-width: 1200px; margin: 0 auto; }
+.sec-tag { display: inline-block; font-size: 0.63rem; font-weight: 600; letter-spacing: 0.25em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.75rem; }
+.sec-title { font-family: 'Playfair Display', serif; font-size: clamp(1.9rem, 3.5vw, 2.8rem); font-weight: 600; line-height: 1.2; margin-bottom: 0.9rem; }
+.sec-title .g { color: var(--gold-light); }
+.sec-sub { font-size: 0.9rem; line-height: 1.85; color: var(--muted); max-width: 540px; }
+
+/* ═══════════════════════════════════
+   HERO
+═══════════════════════════════════ */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  padding: 7rem 5% 4rem;
+  overflow: hidden;
+}
+.hero-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 3rem;
+  align-items: center;
+}
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(201,168,76,0.1);
+  border: 1px solid rgba(201,168,76,0.28);
+  padding: 0.38rem 1rem;
+  border-radius: 50px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--gold-light);
+  margin-bottom: 1.4rem;
+}
+.hero-badge .dot { width: 6px; height: 6px; background: var(--gold); border-radius: 50%; animation: blink 2s infinite; }
+@keyframes blink { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(1.6)} }
+
+.hero-h1 { font-family: 'Playfair Display', serif; font-size: clamp(2.6rem, 5vw, 4.2rem); font-weight: 700; line-height: 1.08; margin-bottom: 1.2rem; }
+.hero-h1 em { color: var(--gold-light); font-style: normal; }
+.hero-desc { font-size: 0.92rem; line-height: 1.85; color: var(--muted); margin-bottom: 2rem; max-width: 500px; }
+.hero-btns { display: flex; gap: 1rem; flex-wrap: wrap; }
+
+.btn-gold { background: linear-gradient(135deg, var(--gold-dark), var(--gold-light)); color: var(--navy); padding: 0.85rem 1.9rem; border: none; border-radius: 2px; font-family: 'DM Sans',sans-serif; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; text-decoration: none; display: inline-block; transition: all 0.3s; }
+.btn-gold:hover { box-shadow: 0 8px 28px rgba(201,168,76,0.35); transform: translateY(-2px); }
+.btn-ghost { background: transparent; color: var(--white); padding: 0.85rem 1.9rem; border: 1px solid rgba(255,255,255,0.22); border-radius: 2px; font-family: 'DM Sans',sans-serif; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; text-decoration: none; display: inline-block; transition: all 0.3s; }
+.btn-ghost:hover { border-color: var(--gold); color: var(--gold-light); }
+
+/* Hero visual */
+.hero-visual { display: flex; justify-content: center; align-items: center; }
+.logo-stage { position: relative; width: 320px; height: 320px; display: flex; align-items: center; justify-content: center; }
+.ring { position: absolute; border-radius: 50%; border: 1px solid rgba(201,168,76,0.18); }
+.ring-1 { inset: 0; animation: spin 25s linear infinite; }
+.ring-1::before { content:''; position:absolute; top:-3px; left:50%; transform:translateX(-50%); width:6px; height:6px; background:var(--gold); border-radius:50%; }
+.ring-2 { inset: 22px; border-style: dashed; border-color: rgba(201,168,76,0.1); animation: spin 18s linear infinite reverse; }
+.ring-3 { inset: 44px; border-color: rgba(201,168,76,0.07); animation: spin 12s linear infinite; }
+@keyframes spin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+.glow-orb { position:absolute; width:180px; height:180px; border-radius:50%; background:radial-gradient(circle, rgba(201,168,76,0.14) 0%, transparent 70%); animation: pulse2 3s ease-in-out infinite; }
+@keyframes pulse2 { 0%,100%{transform:scale(1);opacity:0.8} 50%{transform:scale(1.12);opacity:1} }
+.logo-img { width:185px; height:auto; position:relative; z-index:2; filter: drop-shadow(0 0 24px rgba(201,168,76,0.28)); animation: float2 4s ease-in-out infinite; }
+@keyframes float2 { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-9px)} }
+
+/* ═══════════════════════════════════
+   STATS
+═══════════════════════════════════ */
+.stats-bar {
+  background: rgba(201,168,76,0.06);
+  border-top: 1px solid rgba(201,168,76,0.12);
+  border-bottom: 1px solid rgba(201,168,76,0.12);
+  padding: 1.4rem 5%;
+}
+.stats-inner { max-width:1200px; margin:0 auto; display:grid; grid-template-columns:repeat(4,1fr); text-align:center; }
+.stat-num { font-family:'Playfair Display',serif; font-size:2rem; font-weight:700; color:var(--gold-light); }
+.stat-lbl { font-size:0.65rem; letter-spacing:0.15em; text-transform:uppercase; color:var(--muted); margin-top:0.2rem; }
+
+/* ═══════════════════════════════════
+   SERVICES
+═══════════════════════════════════ */
+#services { background: var(--navy-2); }
+.svc-header { margin-bottom: 3rem; }
+
+.svc-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: rgba(201,168,76,0.08);
+}
+
+.svc-card {
+  background: var(--navy-2);
+  padding: 2rem 1.7rem;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.35s;
+}
+.svc-card::before {
+  content:'';
+  position:absolute; inset:0;
+  background: linear-gradient(135deg, rgba(201,168,76,0.06) 0%, transparent 55%);
+  opacity:0; transition: opacity 0.35s;
+}
+.svc-card:hover::before { opacity:1; }
+.svc-card:hover { transform: translateY(-3px); }
+
+.svc-num { font-family:'Playfair Display',serif; font-size:2.5rem; font-weight:700; color:rgba(201,168,76,0.12); position:absolute; top:1rem; right:1.2rem; line-height:1; }
+.svc-icon-wrap { width:46px; height:46px; background:rgba(201,168,76,0.1); border:1px solid rgba(201,168,76,0.2); border-radius:4px; display:flex; align-items:center; justify-content:center; font-size:1.3rem; margin-bottom:1rem; }
+.svc-name { font-family:'Playfair Display',serif; font-size:1.05rem; font-weight:600; margin-bottom:0.5rem; color:var(--white); }
+.svc-desc { font-size:0.78rem; line-height:1.75; color:var(--muted); }
+.svc-bar { width:28px; height:2px; background:var(--gold); margin-top:1rem; transition:width 0.35s; }
+.svc-card:hover .svc-bar { width:55px; }
+
+/* Service image */
+.svc-img-wrap { margin-bottom: 0.9rem; overflow: hidden; border-radius: 4px; max-height: 140px; }
+.svc-img-wrap img { width: 100%; height: 140px; object-fit: cover; transition: transform 0.4s; }
+.svc-card:hover .svc-img-wrap img { transform: scale(1.05); }
+
+/* ═══════════════════════════════════
+   ABOUT (PROFILE)
+═══════════════════════════════════ */
+#about .inner { display: grid; grid-template-columns: 1fr 1fr; gap: 4.5rem; align-items: center; }
+
+.about-img-wrap {
+  position: relative;
+  border: 1px solid rgba(201,168,76,0.14);
+  overflow: hidden;
+  background: var(--navy-3);
+  min-height: 340px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.about-img-wrap img { width:100%; height:340px; object-fit:cover; }
+.about-img-placeholder { text-align:center; color:var(--muted); }
+.about-img-placeholder span { font-size:3rem; display:block; margin-bottom:0.5rem; }
+.about-img-placeholder p { font-size:0.78rem; }
+
+.about-img-wrap::before {
+  content:'';
+  position:absolute;
+  top:-1px; left:2rem;
+  width:60px; height:2px;
+  background: var(--gold);
+}
+
+.about-quote {
+  font-family:'Playfair Display',serif;
+  font-size:1.25rem;
+  font-style:italic;
+  color: var(--gold-light);
+  line-height:1.6;
+  margin-bottom:1.2rem;
+  padding-bottom:1.2rem;
+  border-bottom:1px solid rgba(201,168,76,0.15);
+}
+
+.about-features { display:grid; grid-template-columns:1fr 1fr; gap:0.75rem; margin-top:1.5rem; }
+.feat { display:flex; gap:0.6rem; align-items:flex-start; }
+.feat-dot { width:5px; height:5px; background:var(--gold); border-radius:50%; margin-top:5px; flex-shrink:0; }
+.feat-t { font-size:0.8rem; color:var(--muted); line-height:1.5; }
+
+/* ═══════════════════════════════════
+   CONTACT
+═══════════════════════════════════ */
+#contact { background: var(--navy-2); }
+.contact-grid { display:grid; grid-template-columns:1fr 1fr; gap:4rem; margin-top:3rem; align-items:start; }
+
+.contact-items { display:flex; flex-direction:column; gap:1.2rem; }
+.c-item { display:flex; gap:1rem; align-items:flex-start; }
+.c-icon { width:40px; height:40px; background:rgba(201,168,76,0.1); border:1px solid rgba(201,168,76,0.2); border-radius:3px; display:flex; align-items:center; justify-content:center; font-size:1rem; flex-shrink:0; }
+.c-lbl { font-size:0.62rem; letter-spacing:0.15em; text-transform:uppercase; color:var(--gold); margin-bottom:0.2rem; }
+.c-val { font-size:0.85rem; color:var(--white); line-height:1.55; }
+
+.c-form { display:flex; flex-direction:column; gap:0.9rem; }
+.f-row { display:grid; grid-template-columns:1fr 1fr; gap:0.9rem; }
+.f-grp { display:flex; flex-direction:column; gap:0.35rem; }
+.f-lbl { font-size:0.62rem; letter-spacing:0.15em; text-transform:uppercase; color:var(--gold); }
+.f-in, .f-ta, .f-sel {
+  background:rgba(255,255,255,0.04); border:1px solid rgba(201,168,76,0.15);
+  border-radius:2px; padding:0.75rem 0.9rem;
+  color:var(--white); font-family:'DM Sans',sans-serif; font-size:0.83rem;
+  outline:none; transition:border-color 0.3s; width:100%;
+}
+.f-in:focus, .f-ta:focus, .f-sel:focus { border-color:var(--gold); }
+.f-ta { resize:vertical; min-height:110px; }
+.f-sel option { background:var(--navy); }
+
+/* ═══════════════════════════════════
+   FOOTER
+═══════════════════════════════════ */
+footer { background:#040710; padding:2.5rem 5% 1.8rem; border-top:1px solid rgba(201,168,76,0.1); }
+.foot-inner { max-width:1200px; margin:0 auto; display:grid; grid-template-columns:2fr 1fr 1fr; gap:2.5rem; margin-bottom:2rem; }
+.foot-brand img { height:46px; margin-bottom:0.9rem; }
+.foot-brand p { font-size:0.8rem; color:var(--muted); line-height:1.8; max-width:270px; }
+.foot-col-t { font-size:0.62rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--gold); margin-bottom:1rem; }
+.foot-links { list-style:none; display:flex; flex-direction:column; gap:0.65rem; }
+.foot-links a { text-decoration:none; color:var(--muted); font-size:0.8rem; transition:color 0.3s; }
+.foot-links a:hover { color:var(--gold-light); }
+.foot-bottom { max-width:1200px; margin:0 auto; border-top:1px solid rgba(255,255,255,0.05); padding-top:1.5rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.7rem; }
+.foot-copy { font-size:0.72rem; color:var(--muted); }
+.foot-tag { font-family:'Playfair Display',serif; font-style:italic; color:var(--gold-light); font-size:0.9rem; }
+
+/* ═══════════════════════════════════
+   WHATSAPP
+═══════════════════════════════════ */
+.wa-btn {
+  position:fixed; bottom:1.8rem; right:1.8rem;
+  width:56px; height:56px; background:#25D366;
+  border-radius:50%; display:flex; align-items:center; justify-content:center;
+  text-decoration:none; z-index:800;
+  box-shadow:0 4px 18px rgba(37,211,102,0.42);
+  animation: waFloat 2.5s ease-in-out 3s infinite;
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+.wa-btn:hover { transform:scale(1.12); box-shadow:0 6px 26px rgba(37,211,102,0.55); }
+@keyframes waFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-7px)} }
+.wa-btn svg { width:28px; height:28px; }
+.wa-tip { position:absolute; right:64px; background:rgba(8,13,26,0.96); color:var(--white); padding:0.4rem 0.8rem; border-radius:4px; font-size:0.72rem; white-space:nowrap; border:1px solid rgba(201,168,76,0.2); opacity:0; pointer-events:none; transition:opacity 0.3s; }
+.wa-btn:hover .wa-tip { opacity:1; }
+
+/* ═══════════════════════════════════
+   REVEAL ANIMATIONS
+═══════════════════════════════════ */
+.reveal { opacity:0; transform:translateY(28px); transition:opacity 0.7s ease, transform 0.7s ease; }
+.reveal.vis { opacity:1; transform:translateY(0); }
+
+/* ═══════════════════════════════════
+   EDIT MODE OVERLAYS
+═══════════════════════════════════ */
+body.edit-mode [data-editable] {
+  outline: 1px dashed rgba(59,130,246,0.4);
+  cursor: text;
+  transition: outline 0.2s;
+}
+body.edit-mode [data-editable]:hover, body.edit-mode [data-editable]:focus {
+  outline: 2px solid var(--edit-blue);
+  background: rgba(59,130,246,0.05);
+  border-radius: 2px;
+}
+body.edit-mode [data-editable]:focus { outline-style: solid; }
+
+.edit-card-btns {
+  display: none;
+  gap: 0.4rem;
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  z-index: 10;
+}
+body.edit-mode .svc-card:hover .edit-card-btns { display: flex; }
+body.edit-mode .c-item:hover .edit-card-btns { display: flex; }
+
+.ec-btn {
+  width: 26px; height: 26px;
+  border-radius: 4px;
+  border: none;
+  cursor: pointer;
+  font-size: 0.7rem;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s;
+}
+.ec-del { background: var(--edit-red); color: white; }
+.ec-img { background: var(--edit-blue); color: white; }
+
+/* Add service / contact btn */
+.add-btn {
+  display: none;
+  margin-top: 1.5rem;
+  background: rgba(34,197,94,0.12);
+  border: 1px dashed var(--edit-green);
+  color: var(--edit-green);
+  padding: 0.7rem 1.5rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 0.08em;
+  font-family: 'DM Sans', sans-serif;
+}
+.add-btn:hover { background: rgba(34,197,94,0.2); }
+body.edit-mode .add-btn { display: inline-flex; align-items: center; gap: 0.4rem; }
+
+/* Logo upload */
+.logo-upload-overlay {
+  display: none;
+  position: absolute;
+  inset: 0;
+  background: rgba(8,13,26,0.7);
+  border-radius: 50%;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 10;
+}
+body.edit-mode .nav-logo:hover .logo-upload-overlay { display: flex; }
+.nav-logo { position: relative; }
+
+/* About image edit */
+.about-img-edit-btn {
+  display: none;
+  position: absolute;
+  bottom: 0.7rem; right: 0.7rem;
+  z-index: 5;
+}
+body.edit-mode .about-img-wrap:hover .about-img-edit-btn { display: block; }
+
+/* ═══════════════════════════════════
+   MODAL
+═══════════════════════════════════ */
+.modal-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.75);
+  z-index: 9998;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(4px);
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--navy-3);
+  border: 1px solid rgba(201,168,76,0.2);
+  border-radius: 6px;
+  padding: 2rem;
+  width: min(500px, 92vw);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.modal h3 { font-family:'Playfair Display',serif; font-size:1.3rem; margin-bottom:1.2rem; color:var(--gold-light); }
+.modal-row { display:flex; flex-direction:column; gap:0.35rem; margin-bottom:0.9rem; }
+.modal-lbl { font-size:0.62rem; letter-spacing:0.15em; text-transform:uppercase; color:var(--gold); }
+.modal-in { background:rgba(255,255,255,0.06); border:1px solid rgba(201,168,76,0.18); border-radius:3px; padding:0.65rem 0.85rem; color:var(--white); font-family:'DM Sans',sans-serif; font-size:0.84rem; outline:none; width:100%; }
+.modal-in:focus { border-color:var(--gold); }
+.modal-actions { display:flex; gap:0.7rem; justify-content:flex-end; margin-top:1.2rem; }
+.modal-ta { resize:vertical; min-height:80px; }
+
+/* ═══════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════ */
+@media(max-width:1024px) {
+  .hero-inner { grid-template-columns:1fr; text-align:center; }
+  .hero-visual { margin-top:2rem; }
+  .hero-desc, .hero-btns { margin-left:auto; margin-right:auto; }
+  .hero-btns { justify-content:center; }
+  .svc-grid { grid-template-columns:repeat(2,1fr); }
+  #about .inner { grid-template-columns:1fr; }
+  .contact-grid { grid-template-columns:1fr; }
+  .foot-inner { grid-template-columns:1fr 1fr; }
+  .stats-inner { grid-template-columns:repeat(2,1fr); }
+}
+@media(max-width:768px) {
+  .nav-links { display:none; }
+  .hamburger { display:flex; }
+  .svc-grid { grid-template-columns:1fr; }
+  .f-row { grid-template-columns:1fr; }
+  .about-features { grid-template-columns:1fr; }
+  .foot-inner { grid-template-columns:1fr; }
+  .foot-bottom { flex-direction:column; text-align:center; }
+  section { padding:4rem 5%; }
+}
+</style>
+</head>
+<body>
+
+<!-- BACKGROUND -->
+<div class="bg-layer"></div>
+<div class="bg-grid"></div>
+
+<!-- EDIT TOOLBAR -->
+<div id="edit-toolbar">
+  <span class="toolbar-label">✏️ Edit Mode</span>
+  <div class="toolbar-sep"></div>
+  <button class="tb-btn tb-blue" onclick="addService()">➕ Add Service</button>
+  <button class="tb-btn tb-blue" onclick="addContact()">➕ Add Contact</button>
+  <button class="tb-btn tb-gold" onclick="uploadLogo()">🖼️ Change Logo</button>
+  <button class="tb-btn tb-gray" onclick="uploadAboutImg()">📷 About Image</button>
+  <div class="toolbar-sep"></div>
+  <button class="tb-btn tb-green" onclick="saveAll()">💾 Save All</button>
+  <button class="tb-btn tb-red" onclick="toggleEdit(false)">✖ Exit Edit</button>
+  <input type="file" id="logo-file-input" accept="image/*" style="display:none" onchange="handleLogoUpload(event)">
+  <input type="file" id="about-file-input" accept="image/*" style="display:none" onchange="handleAboutUpload(event)">
+  <input type="file" id="svc-img-input" accept="image/*" style="display:none">
+</div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#" class="nav-logo" id="nav-logo-link">
+    <img src="/mnt/user-data/uploads/logo.png" alt="Sun Galaxy Logo" id="main-logo">
+    <div class="nav-logo-text">
+      <span class="t1">Sun Galaxy</span>
+      <span class="t2">Technical Services</span>
+    </div>
+    <div class="logo-upload-overlay" onclick="uploadLogo()">
+      <span style="font-size:1.2rem">📷</span>
+    </div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#contact">Contact</a></li>
+    <li><a href="https://wa.me/971000000000" target="_blank" class="nav-cta-link">Get Quote</a></li>
+  </ul>
+  <div class="hamburger" id="hbg"><span></span><span></span><span></span></div>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mob-menu" id="mobMenu">
+  <a href="#services" onclick="closeM()">Services</a>
+  <a href="#about" onclick="closeM()">About</a>
+  <a href="#contact" onclick="closeM()">Contact</a>
+  <a href="https://wa.me/971000000000" target="_blank" onclick="closeM()" style="color:var(--gold-light)">Get Quote</a>
+</div>
+
+<!-- PAGE -->
+<div class="page">
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="hero-badge"><div class="dot"></div> Dubai, UAE · Founded 2026</div>
+      <h1 class="hero-h1">
+        Precision<br>Engineering<br>for <em>Dubai's</em> Future
+      </h1>
+      <p class="hero-desc" data-editable contenteditable="false">
+        Sun Galaxy Technical Services is a new Dubai-based startup delivering world-class technical, civil, and electromechanical solutions. Trusted. Built. Elevated.
+      </p>
+      <div class="hero-btns">
+        <a href="#contact" class="btn-gold">Request a Service</a>
+        <a href="#services" class="btn-ghost">Our Services</a>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="logo-stage">
+        <div class="ring ring-1"></div>
+        <div class="ring ring-2"></div>
+        <div class="ring ring-3"></div>
+        <div class="glow-orb"></div>
+        <img src="/mnt/user-data/uploads/logo.png" alt="Sun Galaxy" class="logo-img" id="hero-logo">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stats-inner">
+    <div class="stat-num reveal">2026<br><span class="stat-lbl">Founded</span></div>
+    <div class="stat-num reveal">9<br><span class="stat-lbl">Core Services</span></div>
+    <div class="stat-num reveal">UAE<br><span class="stat-lbl">Licensed</span></div>
+    <div class="stat-num reveal">24/7<br><span class="stat-lbl">Support</span></div>
+  </div>
+</div>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="inner">
+    <div class="svc-header reveal">
+      <div class="sec-tag">What We Do</div>
+      <h2 class="sec-title">Our <span class="g">Technical</span> Services</h2>
+      <p class="sec-sub" data-editable contenteditable="false">From AC maintenance to full civil fit-outs — Sun Galaxy delivers precision and professionalism across every discipline, serving Dubai and the UAE.</p>
+    </div>
+    <div class="svc-grid" id="svc-grid">
+      <!-- Services injected by JS -->
+    </div>
+    <button class="add-btn" onclick="addService()">➕ Add New Service</button>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="inner">
+    <div class="reveal">
+      <div class="about-img-wrap" id="about-img-wrap">
+        <div class="about-img-placeholder" id="about-placeholder">
+          <span>🏗️</span>
+          <p>Company / Team Photo</p>
+        </div>
+        <img src="" id="about-img" style="display:none">
+        <button class="ec-btn ec-img about-img-edit-btn" onclick="uploadAboutImg()">📷</button>
+      </div>
+    </div>
+    <div class="reveal">
+      <div class="sec-tag">About Us</div>
+      <h2 class="sec-title">Built on <span class="g">Trust</span>,<br>Driven by Excellence</h2>
+      <div class="about-quote" data-editable contenteditable="false">"Trust · Build · Elevate — the values guiding every project we undertake."</div>
+      <p class="sec-sub" data-editable contenteditable="false">
+        Established in 2026, Sun Galaxy Technical Services is a registered Dubai startup committed to delivering premium engineering solutions across the UAE. We bring together certified engineers and skilled tradesmen to serve residential, commercial, and industrial clients with equal dedication.
+      </p>
+      <div class="about-features" id="about-features">
+        <div class="feat"><div class="feat-dot"></div><div class="feat-t" data-editable contenteditable="false">DED Licensed in Dubai</div></div>
+        <div class="feat"><div class="feat-dot"></div><div class="feat-t" data-editable contenteditable="false">Certified Engineers & Technicians</div></div>
+        <div class="feat"><div class="feat-dot"></div><div class="feat-t" data-editable contenteditable="false">Transparent Pricing</div></div>
+        <div class="feat"><div class="feat-dot"></div><div class="feat-t" data-editable contenteditable="false">Same-Day Emergency Response</div></div>
+        <div class="feat"><div class="feat-dot"></div><div class="feat-t" data-editable contenteditable="false">Work Guaranteed with Warranty</div></div>
+        <div class="feat"><div class="feat-dot"></div><div class="feat-t" data-editable contenteditable="false">International-Grade Materials</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="inner">
+    <div class="reveal">
+      <div class="sec-tag">Contact Us</div>
+      <h2 class="sec-title">Let's Build <span class="g">Something</span> Great</h2>
+      <p class="sec-sub">Reach out for a free consultation or quote. We respond within hours.</p>
+    </div>
+    <div class="contact-grid">
+      <div class="reveal">
+        <div class="contact-items" id="contact-items">
+          <!-- injected by JS -->
+        </div>
+        <button class="add-btn" onclick="addContact()" style="margin-top:1.2rem">➕ Add Contact Info</button>
+        <div style="margin-top:2rem">
+          <a href="https://wa.me/971000000000" target="_blank" class="btn-gold" style="display:inline-flex;align-items:center;gap:0.55rem;background:#25D366">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+            Chat on WhatsApp
+          </a>
+        </div>
+      </div>
+      <div class="reveal">
+        <form class="c-form" onsubmit="return false">
+          <div class="f-row">
+            <div class="f-grp"><label class="f-lbl">Full Name</label><input class="f-in" placeholder="Your name"></div>
+            <div class="f-grp"><label class="f-lbl">Phone</label><input class="f-in" placeholder="+971 XX XXX XXXX"></div>
+          </div>
+          <div class="f-grp"><label class="f-lbl">Email</label><input class="f-in" type="email" placeholder="your@email.com"></div>
+          <div class="f-grp">
+            <label class="f-lbl">Service Required</label>
+            <select class="f-sel" id="form-service-select">
+              <option value="">Select a service</option>
+            </select>
+          </div>
+          <div class="f-grp"><label class="f-lbl">Message</label><textarea class="f-ta" placeholder="Describe your requirements..."></textarea></div>
+          <button type="button" class="btn-gold" style="border:none;width:100%;font-size:0.75rem">Send Message →</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="foot-inner">
+    <div class="foot-brand">
+      <img src="/mnt/user-data/uploads/logo.png" alt="Sun Galaxy" id="foot-logo">
+      <p data-editable contenteditable="false">Sun Galaxy Technical Services — a new Dubai startup delivering trusted engineering and maintenance solutions across the UAE since 2026.</p>
+    </div>
+    <div>
+      <div class="foot-col-t">Services</div>
+      <ul class="foot-links" id="foot-svc-links"></ul>
+    </div>
+    <div>
+      <div class="foot-col-t">Company</div>
+      <ul class="foot-links">
+        <li><a href="#about">About Us</a></li>
+        <li><a href="#contact">Contact</a></li>
+        <li><a href="#">Careers</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot-bottom">
+    <div class="foot-copy">© 2026 Sun Galaxy Technical Services LLC. Dubai, UAE. All rights reserved.</div>
+    <div class="foot-tag">`Trust · Build · Elevate</div>
+  </div>
+</footer>
+
+</div><!-- /page -->
+
+<!-- WHATSAPP -->
+<a href="https://wa.me/971000000000" target="_blank" class="wa-btn">
+  <div class="wa-tip">Chat with us!</div>
+  <svg viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+</a>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="svc-modal">
+  <div class="modal">
+    <h3>Add New Service</h3>
+    <div class="modal-row"><label class="modal-lbl">Icon (emoji)</label><input class="modal-in" id="m-icon" value="🔧" maxlength="4"></div>
+    <div class="modal-row"><label class="modal-lbl">Service Name</label><input class="modal-in" id="m-name" placeholder="e.g. Plumbing Services"></div>
+    <div class="modal-row"><label class="modal-lbl">Description</label><textarea class="modal-in modal-ta" id="m-desc" placeholder="Brief description of this service..."></textarea></div>
+    <div class="modal-actions">
+      <button class="tb-btn tb-gray" onclick="closeModal('svc-modal')">Cancel</button>
+      <button class="tb-btn tb-green" onclick="confirmAddService()">➕ Add Service</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="contact-modal">
+  <div class="modal">
+    <h3>Add Contact Info</h3>
+    <div class="modal-row"><label class="modal-lbl">Icon (emoji)</label><input class="modal-in" id="c-icon" value="📞" maxlength="4"></div>
+    <div class="modal-row"><label class="modal-lbl">Label</label><input class="modal-in" id="c-label" placeholder="e.g. Phone, Email, Location"></div>
+    <div class="modal-row"><label class="modal-lbl">Value</label><textarea class="modal-in modal-ta" id="c-value" placeholder="e.g. +971 XX XXX XXXX"></textarea></div>
+    <div class="modal-actions">
+      <button class="tb-btn tb-gray" onclick="closeModal('contact-modal')">Cancel</button>
+      <button class="tb-btn tb-green" onclick="confirmAddContact()">➕ Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT MODE TOGGLE BUTTON (always visible) -->
+<button onclick="toggleEdit(true)" id="edit-toggle-btn" title="Enter Edit Mode" style="
+  position:fixed; bottom:5.2rem; right:1.8rem;
+  width:44px; height:44px;
+  background: rgba(59,130,246,0.18);
+  border:1px solid rgba(59,130,246,0.4);
+  border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; z-index:799;
+  font-size:1.1rem;
+  transition:all 0.3s;
+  color:white;
+" onmouseover="this.style.background='rgba(59,130,246,0.35)'" onmouseout="this.style.background='rgba(59,130,246,0.18)'">✏️</button>
+
+<script>
+// ═══════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════
+let services = [
+  { id:1, icon:'🚿', name:'Plumbing & Sanitary Contracting', desc:'Full plumbing solutions — pipe fitting, sanitary installations, leak detection, drainage systems, and 24/7 emergency repairs.', img:'' },
+  { id:2, icon:'🪟', name:'Floor & Wall Tiling Works', desc:'Expert installation of floor and wall tiles for residential, commercial, and industrial spaces with precision finishing.', img:'' },
+  { id:3, icon:'🖌️', name:'Painting Contracting', desc:'Interior and exterior painting services using premium paints — residential villas, apartments, offices, and commercial buildings.', img:'' },
+  { id:4, icon:'🪵', name:'Carpentry & Flooring Contracting', desc:'Custom carpentry, fitted wardrobes, kitchen cabinets, wooden flooring, and all joinery works with high-quality finishes.', img:'' },
+  { id:5, icon:'🧱', name:'Wall Paper Fixing', desc:'Professional installation of all types of wallpapers — residential and commercial, with surface preparation and perfect finishing.', img:'' },
+  { id:6, icon:'🏗️', name:'Partitions & False Ceilings Contracting', desc:'Design and installation of gypsum partitions, glass partitions, and false ceiling systems for modern interiors.', img:'' },
+  { id:7, icon:'⚙️', name:'Electromechanical Equipment Installation & Maintenance', desc:'Supply, installation, and maintenance of electromechanical systems — pumps, motors, control panels, and building services.', img:'' },
+  { id:8, icon:'🏛️', name:'Plaster & Cladding Works', desc:'Internal and external plastering, decorative cladding, stone cladding, and render systems for all building types.', img:'' },
+  { id:9, icon:'❄️', name:'AC, Ventilation & Air Filtration Systems', desc:'Supply, installation, and maintenance of air-conditioning, ventilation, and air filtration systems for residential and commercial clients.', img:'' },
+];
+
+let contacts = [
+  { id:1, icon:'📍', label:'Location', value:'Dubai, United Arab Emirates' },
+  { id:2, icon:'📞', label:'Phone / WhatsApp', value:'+971 XX XXX XXXX' },
+  { id:3, icon:'✉️', label:'Email', value:'info@sungalaxytech.ae' },
+  { id:4, icon:'🕐', label:'Working Hours', value:'Mon–Sat: 8AM – 7PM\nEmergency: 24/7' },
+];
+
+let editMode = false;
+
+// ═══════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════
+function renderServices() {
+  const grid = document.getElementById('svc-grid');
+  grid.innerHTML = services.map((s, i) => `
+    <div class="svc-card reveal" style="position:relative">
+      <div class="svc-num">${String(i+1).padStart(2,'0')}</div>
+      ${s.img ? `<div class="svc-img-wrap"><img src="${s.img}" alt="${s.name}"></div>` : ''}
+      <div class="svc-icon-wrap">${s.icon}</div>
+      <div class="svc-name" ${editMode?'data-editable contenteditable="true"':''}>${s.name}</div>
+      <div class="svc-desc" ${editMode?'data-editable contenteditable="true"':''}>${s.desc}</div>
+      <div class="svc-bar"></div>
+      <div class="edit-card-btns">
+        <button class="ec-btn ec-img" onclick="uploadSvcImg(${s.id})" title="Add image">🖼️</button>
+        <button class="ec-btn ec-del" onclick="deleteService(${s.id})" title="Delete">✕</button>
+      </div>
+    </div>
+  `).join('');
+  updateFooterServices();
+  updateFormSelect();
+  initReveal();
+}
+
+function renderContacts() {
+  const el = document.getElementById('contact-items');
+  el.innerHTML = contacts.map(c => `
+    <div class="c-item reveal" style="position:relative">
+      <div class="c-icon">${c.icon}</div>
+      <div>
+        <div class="c-lbl">${c.label}</div>
+        <div class="c-val" ${editMode?'data-editable contenteditable="true"':''}>${c.value.replace(/\n/g,'<br>')}</div>
+      </div>
+      <div class="edit-card-btns" style="top:0;right:0">
+        <button class="ec-btn ec-del" onclick="deleteContact(${c.id})" title="Delete">✕</button>
+      </div>
+    </div>
+  `).join('');
+  initReveal();
+}
+
+function updateFooterServices() {
+  const el = document.getElementById('foot-svc-links');
+  el.innerHTML = services.slice(0,6).map(s => `<li><a href="#services">${s.name}</a></li>`).join('');
+}
+
+function updateFormSelect() {
+  const sel = document.getElementById('form-service-select');
+  sel.innerHTML = '<option value="">Select a service</option>' +
+    services.map(s => `<option>${s.name}</option>`).join('');
+}
+
+// ═══════════════════════════════════════
+// EDIT MODE
+// ═══════════════════════════════════════
+function toggleEdit(on) {
+  editMode = on;
+  document.body.classList.toggle('edit-mode', on);
+  const toolbar = document.getElementById('edit-toolbar');
+  toolbar.classList.toggle('visible', on);
+  document.getElementById('edit-toggle-btn').style.display = on ? 'none' : 'flex';
+  // Make nav sticky offset for toolbar
+  document.getElementById('nav').style.top = on ? '46px' : '0';
+  // Re-render to add/remove contenteditable
+  renderServices();
+  renderContacts();
+  // Make static editables
+  document.querySelectorAll('[data-editable]').forEach(el => {
+    el.contentEditable = on ? 'true' : 'false';
+  });
+}
+
+function saveAll() {
+  // Collect service name/desc edits back into data
+  const cards = document.querySelectorAll('.svc-card');
+  cards.forEach((card, i) => {
+    if (services[i]) {
+      const nameEl = card.querySelector('.svc-name');
+      const descEl = card.querySelector('.svc-desc');
+      if (nameEl) services[i].name = nameEl.innerText;
+      if (descEl) services[i].desc = descEl.innerText;
+    }
+  });
+  const cItems = document.querySelectorAll('.c-val');
+  cItems.forEach((el, i) => {
+    if (contacts[i]) contacts[i].value = el.innerText;
+  });
+  showToast('✅ All changes saved!');
+  renderServices();
+  renderContacts();
+}
+
+// ═══════════════════════════════════════
+// ADD / DELETE
+// ═══════════════════════════════════════
+function addService() { openModal('svc-modal'); }
+function addContact() { openModal('contact-modal'); }
+
+function confirmAddService() {
+  const icon = document.getElementById('m-icon').value || '🔧';
+  const name = document.getElementById('m-name').value.trim();
+  const desc = document.getElementById('m-desc').value.trim();
+  if (!name) { alert('Please enter a service name.'); return; }
+  services.push({ id: Date.now(), icon, name, desc: desc || 'Professional service for all your needs.', img:'' });
+  closeModal('svc-modal');
+  document.getElementById('m-name').value = '';
+  document.getElementById('m-desc').value = '';
+  renderServices();
+  showToast('✅ Service added!');
+}
+
+function confirmAddContact() {
+  const icon = document.getElementById('c-icon').value || '📞';
+  const label = document.getElementById('c-label').value.trim();
+  const value = document.getElementById('c-value').value.trim();
+  if (!label || !value) { alert('Please fill all fields.'); return; }
+  contacts.push({ id: Date.now(), icon, label, value });
+  closeModal('contact-modal');
+  document.getElementById('c-label').value = '';
+  document.getElementById('c-value').value = '';
+  renderContacts();
+  showToast('✅ Contact info added!');
+}
+
+function deleteService(id) {
+  if (!confirm('Remove this service?')) return;
+  services = services.filter(s => s.id !== id);
+  renderServices();
+  showToast('🗑️ Service removed');
+}
+
+function deleteContact(id) {
+  if (!confirm('Remove this contact item?')) return;
+  contacts = contacts.filter(c => c.id !== id);
+  renderContacts();
+  showToast('🗑️ Contact removed');
+}
+
+// ═══════════════════════════════════════
+// IMAGE UPLOADS
+// ═══════════════════════════════════════
+function uploadLogo() {
+  document.getElementById('logo-file-input').click();
+}
+function handleLogoUpload(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const url = URL.createObjectURL(file);
+  document.getElementById('main-logo').src = url;
+  document.getElementById('hero-logo').src = url;
+  document.getElementById('foot-logo').src = url;
+  showToast('✅ Logo updated!');
+}
+
+function uploadAboutImg() {
+  document.getElementById('about-file-input').click();
+}
+function handleAboutUpload(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const url = URL.createObjectURL(file);
+  document.getElementById('about-placeholder').style.display = 'none';
+  const img = document.getElementById('about-img');
+  img.src = url;
+  img.style.display = 'block';
+  showToast('✅ About image updated!');
+}
+
+let currentSvcImgId = null;
+function uploadSvcImg(id) {
+  currentSvcImgId = id;
+  const inp = document.getElementById('svc-img-input');
+  inp.onchange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    const svc = services.find(s => s.id === id);
+    if (svc) { svc.img = url; renderServices(); showToast('✅ Image added to service!'); }
+  };
+  inp.click();
+}
+
+// ═══════════════════════════════════════
+// MODAL
+// ═══════════════════════════════════════
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+});
+
+// ═══════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════
+function showToast(msg) {
+  const t = document.createElement('div');
+  t.textContent = msg;
+  Object.assign(t.style, {
+    position:'fixed', bottom:'6rem', left:'50%', transform:'translateX(-50%)',
+    background:'rgba(8,13,26,0.96)', border:'1px solid rgba(201,168,76,0.3)',
+    color:'#E8C97A', padding:'0.6rem 1.4rem', borderRadius:'6px',
+    fontSize:'0.8rem', fontFamily:'DM Sans,sans-serif', zIndex:'9999',
+    boxShadow:'0 4px 20px rgba(0,0,0,0.4)', transition:'opacity 0.4s',
+  });
+  document.body.appendChild(t);
+  setTimeout(() => { t.style.opacity='0'; setTimeout(() => t.remove(), 400); }, 2200);
+}
+
+// ═══════════════════════════════════════
+// NAV
+// ═══════════════════════════════════════
+const nav = document.getElementById('nav');
+window.addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 60));
+const hbg = document.getElementById('hbg');
+const mob = document.getElementById('mobMenu');
+hbg.addEventListener('click', () => { hbg.classList.toggle('open'); mob.classList.toggle('open'); });
+function closeM() { hbg.classList.remove('open'); mob.classList.remove('open'); }
+
+// ═══════════════════════════════════════
+// SCROLL REVEAL
+// ═══════════════════════════════════════
+function initReveal() {
+  const els = document.querySelectorAll('.reveal:not(.vis)');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if(e.isIntersecting) { e.target.classList.add('vis'); obs.unobserve(e.target); } });
+  }, { threshold: 0.1 });
+  els.forEach(e => obs.observe(e));
+}
+
+// ═══════════════════════════════════════
+// PARTICLES
+// ═══════════════════════════════════════
+function spawnParticles() {
+  const colors = ['rgba(201,168,76,0.55)', 'rgba(232,201,122,0.4)', 'rgba(139,105,20,0.3)', 'rgba(30,58,138,0.5)'];
+  for (let i = 0; i < 22; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const size = Math.random() * 4 + 2;
+    p.style.cssText = `
+      width:${size}px; height:${size}px;
+      left:${Math.random()*100}vw;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      animation-duration:${Math.random()*18+12}s;
+      animation-delay:${Math.random()*15}s;
+    `;
+    document.body.appendChild(p);
+  }
+}
+
+// ═══════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  renderServices();
+  renderContacts();
+  initReveal();
+  spawnParticles();
+});
+</script>
+</body>
+</html>
